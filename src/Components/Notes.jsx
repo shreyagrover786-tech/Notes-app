@@ -8,12 +8,18 @@ function Notes() {
     const[search, setsearch] = useState("");
 
     const filteredList = list.filter((n) => 
-        n.toLowerCase().includes(search.toLowerCase())
+        n.text.toLowerCase().includes(search.toLowerCase())
     );
 
     const add = () => {
-        if (note === "") return;
-        setList([...list, note]);
+        if (note.trim() === "") return;
+        let now = new Date();
+        let dateTime = now.toLocaleDateString("en-In") + " , " + now.toLocaleTimeString("em-In", {
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+        let newNote = {text: note, time: dateTime};
+        setList([...list, newNote]);
         setNote("");
     };
     return (
@@ -28,7 +34,7 @@ function Notes() {
             style={{padding:"10px", width: "300px", marginBottom: "20px"}}
             />
             </div>
-            <div>
+            
             <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -41,41 +47,62 @@ function Notes() {
                 <button onClick={() =>setList([])} style={{padding: "10px", marginLeft: "5px", background: "red", color: "white"}}>
                     Delete
                 </button>
-                </div>
-                {filteredList.map((n, i) => (
-                    <p key={i} style={{border: "1px solid black", padding: "10px", marginTop: "20px" }}>
-                        {editIndex === i ? (
-                        <>
-                        <index
+                <div>
+                {filteredList.map((n, i) => {
+                    const realIndex = list.indexOf(n);
+                    return (
+                        <div
+                        key={realIndex}
+                    style={{border: "1px solid black", padding: "10px", margin: "10px auto", width: "300px", textAlign: "left" }}>
+
+                        {editIndex === realIndex ? (
+                        <div>
+                        <input
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                         />    
                         <button onClick={() => {
                             const newList = [...list];
-                            newList[i] = editText;
+                            const realIndex = list.indexOf(n);
+                            newList[realIndex] = {...newList[realIndex], text: editText};
                             setList(newList);
                             setEditIndex(null);
                         }}>Save</button>
-                        </>
+                        </div>
                         ) : (
                             <>
-                            {n}
-                            <button onClick={() => {
-                                const newText = prompt("Edit your note", n);
-                                if (newText) {
-                                    const newList = [...list];
-                                    newList[i] = newText;
-                                    setList(newList);
-                                }
-                            }}>Edit</button>
-                            <button style={{background: "red"}}>X</button>
+                            <p style={{margin: "0"}}>{n.text}</p>
+                            <small style={{color: "gray", fontSize: "12px"}}>{n.time}</small>
+                            <br />
+                            <button
+                            onClick={() => {
+                                setEditIndex(i);
+                                setEditText(n.text);
+                            }}
+                            style={{marginTop: "5px"}}
+                            >
+                                Edit
+                            </button>
+                            <button
+                            onClick={() => {
+                                const realIndex = list.indexOf(n);
+                                const newList = [...list];
+                                newList.splice(realIndex, 1);
+                                setList(newList);
+                            }}
+                            style={{background: "red", color: "white", marginLeft: "10px"}}>
+                                X
+                            </button>
+                        
                             </>
                         )}
                         
-                        
-                        </p>
-                ))}
+                        </div>
+                    );
+                })}
+                   </div>
                 </div>
-    );
+    
+            );
 }
 export default Notes;
