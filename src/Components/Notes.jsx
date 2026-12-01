@@ -6,6 +6,7 @@ function Notes() {
     const[editIndex, setEditIndex] = useState(null);
     const[editText, setEditText] = useState("");
     const[search, setsearch] = useState("");
+    const[color, setColor] = useState("lightyellow")
 
     const filteredList = list.filter((n) => 
         n.text.toLowerCase().includes(search.toLowerCase())
@@ -18,7 +19,7 @@ function Notes() {
             hour: "2-digit",
             minute: "2-digit",
         });
-        let newNote = {text: note, time: dateTime};
+        let newNote = {text: note, time: dateTime, color: color};
         setList([...list, newNote]);
         setNote("");
     };
@@ -41,6 +42,10 @@ function Notes() {
             placeholder="Write Note..."
             style={{padding: "10px", width: "300px"}}
             />
+            <button style={{backgroundColor: "yellow", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("yellow")}></button>
+                  <button style={{backgroundColor: "lightpink", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("lightpink")}></button>
+                          <button style={{backgroundColor: "lightgreen", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("lightgreen")}></button>
+                                  <button style={{backgroundColor: "lightblue", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("lightblue")}></button>
             <button onClick={add} style={{padding: "10px", marginLeft: "5px", background: "green", color: "white"}}>
                 Add
                 </button>
@@ -51,9 +56,10 @@ function Notes() {
                 {filteredList.map((n, i) => {
                     const realIndex = list.indexOf(n);
                     return (
-                        <div
+                        <div 
                         key={realIndex}
-                    style={{border: "1px solid black", padding: "10px", margin: "10px auto", width: "300px", textAlign: "left" }}>
+                    style={{backgroundColor: n.color, border: "1px solid black", padding: "10px", margin: "10px auto", width: "300px", textAlign: "left" }}>
+                    
 
                         {editIndex === realIndex ? (
                         <div>
@@ -83,6 +89,10 @@ function Notes() {
                             >
                                 Edit
                             </button>
+                            <button onClick={() => {
+                                navigator.clipboard.writeText(n.text)
+                                alert("Copied!")
+                            }}>Copy</button>
                             <button
                             onClick={() => {
                                 const realIndex = list.indexOf(n);
