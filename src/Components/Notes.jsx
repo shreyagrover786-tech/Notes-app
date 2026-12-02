@@ -1,12 +1,20 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 
 function Notes() {
     const[note, setNote] = useState("");
-    const[list, setList] = useState([]);
+    const[list, setList] = useState(() => {
+        const saved = localStorage.getItem("myNotes")
+        return saved ? JSON.parse(saved) : []
+    });
     const[editIndex, setEditIndex] = useState(null);
     const[editText, setEditText] = useState("");
     const[search, setsearch] = useState("");
     const[color, setColor] = useState("lightyellow")
+    const[dark, setDark] = useState(false)
+
+    useEffect(() => {
+        localStorage.setItem("myNotes", JSON.stringify(list))
+    },[list])
 
     const filteredList = list.filter((n) => 
         n.text.toLowerCase().includes(search.toLowerCase())
@@ -24,8 +32,11 @@ function Notes() {
         setNote("");
     };
     return (
-        <div style={{textAlign: "center", padding: "20px", marginBottom: "20px"}}>
-            <h1 style={{color: "purple", textAlign: "center"}}>My Notes</h1>
+        <div style={{backgroundColor:  dark ? "#1a1a1a" : "#f5f5f5", color: dark ? "white" : "black", textAlign: "center", minHeight: "100vh"}}>
+            <button onClick={() => setDark(!dark)} style={{padding: "8px 15px", borderRadius: "20px", border: "none",cursor: "pointer", float: "right"}}>
+                {dark ? "Light Mode" : "Dark Mode"}
+            </button>
+            <h1 style={{color: dark ? "white" : "black", textAlign: "center"}}>My Notes</h1>
             <p>Total Notes: {list.length}</p>
             <div style={{marginBottom: "5px"}}>
             <input
@@ -53,12 +64,13 @@ function Notes() {
                     Delete
                 </button>
                 <div>
+                    <div style={{display: "flex", flexWrap: "wrap", gap: "15px", justifyContent: "center"}}>
                 {filteredList.map((n, i) => {
                     const realIndex = list.indexOf(n);
                     return (
                         <div 
                         key={realIndex}
-                    style={{backgroundColor: n.color, border: "1px solid black", padding: "10px", margin: "10px auto", width: "300px", textAlign: "left" }}>
+                    style={{backgroundColor: n.color, borderRadius: "12px", padding: "10px", margin: "10px auto", width: "300px", boxShadow: "0 2px 8px rgba(0,0,0,0.2" }}>
                     
 
                         {editIndex === realIndex ? (
@@ -77,7 +89,7 @@ function Notes() {
                         </div>
                         ) : (
                             <>
-                            <p style={{margin: "0"}}>{n.text}</p>
+                            <p style={{color: "black", fontWeight: "bold"}}>{n.text}</p>
                             <small style={{color: "gray", fontSize: "12px"}}>{n.time}</small>
                             <br />
                             <button
@@ -110,6 +122,7 @@ function Notes() {
                         </div>
                     );
                 })}
+                </div>
                    </div>
                 </div>
     
