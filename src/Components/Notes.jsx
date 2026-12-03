@@ -18,7 +18,7 @@ function Notes() {
 
     const filteredList = list.filter((n) => 
         n.text.toLowerCase().includes(search.toLowerCase())
-    );
+    ).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
     const add = () => {
         if (note.trim() === "") return;
@@ -27,7 +27,7 @@ function Notes() {
             hour: "2-digit",
             minute: "2-digit",
         });
-        let newNote = {text: note, time: dateTime, color: color};
+        let newNote = {text: note, time: dateTime, color: color, pinned: false};
         setList([...list, newNote]);
         setNote("");
     };
@@ -60,8 +60,13 @@ function Notes() {
             <button onClick={add} style={{padding: "10px", marginLeft: "5px", background: "green", color: "white"}}>
                 Add
                 </button>
-                <button onClick={() =>setList([])} style={{padding: "10px", marginLeft: "5px", background: "red", color: "white"}}>
-                    Delete
+                <button onClick={() => {
+                    if (window.confirm("Do you want to delete all the notes?")) {
+                        setList([]);
+                        localStorage.removeItem("notes");
+                    }
+                }} style={{backgroundColor: "red", color: "white", border: "none", padding: "10px", borderRadius: "10px", cursor: "pointer", marginLeft: "10px"}}>
+                    Delete All
                 </button>
                 <div>
                     <div style={{display: "flex", flexWrap: "wrap", gap: "15px", justifyContent: "center"}}>
@@ -105,6 +110,14 @@ function Notes() {
                                 navigator.clipboard.writeText(n.text)
                                 alert("Copied!")
                             }}>Copy</button>
+                            <button onClick={() => {
+                                const realIndex = list.indexOf(n);
+                                const newList = [...list];
+                                newList[realIndex] = { ...newList[realIndex], pinned: !newList[realIndex].pinned};
+                                setList(newList);
+                            }}>
+                                {n.pinned ? "📌" : "📍"}
+                            </button>
                             <button
                             onClick={() => {
                                 const realIndex = list.indexOf(n);
