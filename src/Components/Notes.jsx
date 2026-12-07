@@ -11,6 +11,7 @@ function Notes() {
     const[search, setsearch] = useState("");
     const[color, setColor] = useState("lightyellow")
     const[dark, setDark] = useState(false)
+    const[reminder, setReminder] = useState("");
 
     useEffect(() => {
         localStorage.setItem("myNotes", JSON.stringify(list))
@@ -18,7 +19,8 @@ function Notes() {
 
     const filteredList = list.filter((n) => 
         n.text.toLowerCase().includes(search.toLowerCase())
-    ).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    );
+    
 
     const add = () => {
         if (note.trim() === "") return;
@@ -27,10 +29,35 @@ function Notes() {
             hour: "2-digit",
             minute: "2-digit",
         });
-        let newNote = {text: note, time: dateTime, color: color, pinned: false};
+        let newNote = {text: note, time: dateTime, dateTime: dateTime, createdAt: now.getTime(), reminder: reminder, color: color, pinned: false};
         setList([...list, newNote]);
         setNote("");
+        setReminder("");
     };
+    const handleSort = (type) => {
+        let sorted = [...list];
+        if (type === "az") {
+            sorted.sort((a,b) => a.text.localCompare(b.text));
+        }
+        if (type === "newest") {
+            sorted.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        if (type === "oldest") {
+            sorted.sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+        }
+        setList(sorted);
+    };
+    useEffect(() => {
+    const check = setInterval(() => {
+        list.forEach((n) => {
+            if (n.reminder && new Date(n.reminder) <= new Date()) {
+                alert(`Reminder: ${n.text}`);
+                n.reminder = "";
+            }
+        });
+    }, 10000);
+    return () => clearInterval(check);
+}, [list]);
     return (
         <div style={{backgroundColor:  dark ? "#1a1a1a" : "#f5f5f5", color: dark ? "white" : "black", textAlign: "center", minHeight: "100vh"}}>
             <button onClick={() => setDark(!dark)} style={{padding: "8px 15px", borderRadius: "20px", border: "none",cursor: "pointer", float: "right"}}>
@@ -46,12 +73,23 @@ function Notes() {
             style={{padding:"10px", width: "300px", marginBottom: "20px"}}
             />
             </div>
+            <select onChange={(e) => handleSort(e.target.value)} style={{padding: "10px", marginLeft: "10px"}}>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="az">A to Z</option>
+            </select>
             
             <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Write Note..."
             style={{padding: "10px", width: "300px"}}
+            />
+            <input
+            type="datetime-local"
+            value={reminder}
+            onChange={(e) => setReminder(e.target.value)}
+            style={{padding: "10px", marginLeft: "5px"}}
             />
             <button style={{backgroundColor: "yellow", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("yellow")}></button>
                   <button style={{backgroundColor: "lightpink", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("lightpink")}></button>
@@ -97,6 +135,8 @@ function Notes() {
                             <p style={{color: "black", fontWeight: "bold"}}>{n.text}</p>
                             <small style={{color: "gray", fontSize: "12px"}}>{n.time}</small>
                             <br />
+                            {n.reminder && <p>⏰ Reminder: {new Date(n.reminder).toLocaleString("en-IN")}</p>}
+                            <br />
                             <button
                             onClick={() => {
                                 setEditIndex(i);
@@ -141,4 +181,5 @@ function Notes() {
     
             );
 }
+
 export default Notes;
