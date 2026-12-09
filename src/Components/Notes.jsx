@@ -12,14 +12,12 @@ function Notes() {
     const[color, setColor] = useState("lightyellow")
     const[dark, setDark] = useState(false)
     const[reminder, setReminder] = useState("");
+    const[noteCategory, setNoteCategory] = useState("Personal");
+    const[filterCategory, setFilterCategory] = useState("All");
 
     useEffect(() => {
         localStorage.setItem("myNotes", JSON.stringify(list))
     },[list])
-
-    const filteredList = list.filter((n) => 
-        n.text.toLowerCase().includes(search.toLowerCase())
-    );
     
 
     const add = () => {
@@ -29,7 +27,7 @@ function Notes() {
             hour: "2-digit",
             minute: "2-digit",
         });
-        let newNote = {text: note, time: dateTime, dateTime: dateTime, createdAt: now.getTime(), reminder: reminder, color: color, pinned: false};
+        let newNote = {text: note, time: dateTime, dateTime: dateTime, createdAt: now.getTime(), reminder: reminder, color: color, pinned: false, done: false, category: noteCategory};
         setList([...list, newNote]);
         setNote("");
         setReminder("");
@@ -47,6 +45,19 @@ function Notes() {
         }
         setList(sorted);
     };
+    const handleToggleDone = (id) => {
+        setList(list.map(n => n.id === id ? {...n, done: !n.done} : n));
+    };
+    const handleDownload = () => {
+        const data = list.map(n => `Note: ${n.text}\nTime: ${n.time}\nReminder: ${n.reminder || "No Reminder"}\nDone: ${n.done ? "Yes" : "No"}\n---`).join("\n");
+        const blob = new Blob([data], {type: "text/plain"});
+        const url = URL. createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "my-notes.txt";
+        a.click();
+        URL.revokeObjectURL(url);
+    };
     useEffect(() => {
     const check = setInterval(() => {
         list.forEach((n) => {
@@ -58,6 +69,7 @@ function Notes() {
     }, 10000);
     return () => clearInterval(check);
 }, [list]);
+const filteredList = filterCategory === "All" ? list : list.filter(n => n.category === filterCategory);
     return (
         <div style={{backgroundColor:  dark ? "#1a1a1a" : "#f5f5f5", color: dark ? "white" : "black", textAlign: "center", minHeight: "100vh"}}>
             <button onClick={() => setDark(!dark)} style={{padding: "8px 15px", borderRadius: "20px", border: "none",cursor: "pointer", float: "right"}}>
@@ -78,7 +90,12 @@ function Notes() {
                 <option value="oldest">Oldest First</option>
                 <option value="az">A to Z</option>
             </select>
-            
+            <div>
+                <button onClick={() => setFilterCategory("All")}>All</button>
+                <button onClick={() => setFilterCategory("Personal")}>Personal</button>
+                <button onClick={() => setFilterCategory("Study")}>Study</button>
+                <button onClick={() => setFilterCategory("Work")}>Work</button>
+            </div>
             <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -91,6 +108,11 @@ function Notes() {
             onChange={(e) => setReminder(e.target.value)}
             style={{padding: "10px", marginLeft: "5px"}}
             />
+            <select value={noteCategory} onChange={(e) => setNoteCategory(e.target.value)}>
+                <option>Personal</option>
+                <option>Study</option>
+                <option>Work</option>
+            </select>
             <button style={{backgroundColor: "yellow", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("yellow")}></button>
                   <button style={{backgroundColor: "lightpink", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("lightpink")}></button>
                           <button style={{backgroundColor: "lightgreen", width: "30px", height: "30px", borderRadius: "50%"}} onClick={() => setColor("lightgreen")}></button>
@@ -106,6 +128,7 @@ function Notes() {
                 }} style={{backgroundColor: "red", color: "white", border: "none", padding: "10px", borderRadius: "10px", cursor: "pointer", marginLeft: "10px"}}>
                     Delete All
                 </button>
+                <button onClick={handleDownload}>Download Notes</button>
                 <div>
                     <div style={{display: "flex", flexWrap: "wrap", gap: "15px", justifyContent: "center"}}>
                 {filteredList.map((n, i) => {
@@ -132,7 +155,12 @@ function Notes() {
                         </div>
                         ) : (
                             <>
-                            <p style={{color: "black", fontWeight: "bold"}}>{n.text}</p>
+                            <input
+                            type="checkbox"
+                            checked={n.done}
+                            onChange={() => handleToggleDone(n.id)}
+                            />
+                            <p style={{textDecoration: n.done ? "line-through" : "none", opacity: n.done ? 0.5 : 1}}>{n.text}</p>
                             <small style={{color: "gray", fontSize: "12px"}}>{n.time}</small>
                             <br />
                             {n.reminder && <p>⏰ Reminder: {new Date(n.reminder).toLocaleString("en-IN")}</p>}
